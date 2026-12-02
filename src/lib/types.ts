@@ -49,6 +49,10 @@ export interface ColumnDef {
   /** Plain-language explanation shown in the header tooltip. */
   tooltip: string
   source: SourceKey
+  /** Per-country data year field, shown as a range on the About page. */
+  yearField?: keyof DataYears
+  /** Used on the About page when there's no per-country year. */
+  yearNote?: string
   betterWhen: BetterWhen
   /**
    * Numeric key used for ranking and comparing. `null` means "no data" (gray cell).

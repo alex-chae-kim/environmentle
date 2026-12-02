@@ -60,6 +60,13 @@ export function nextLocalMidnight(now: Date): Date {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
 }
 
+/** "HH:MM:SS" for a duration in milliseconds (clamped at zero). */
+export function formatCountdown(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000))
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${pad(Math.floor(total / 3600))}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`
+}
+
 /**
  * Dev-only override: `?day=N` selects puzzle number N (1 = launch day).
  * Returns the day index, or null when absent or invalid. The caller gates this on

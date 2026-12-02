@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { answerForDay, dayIndex, mulberry32, nextLocalMidnight, parseDayParam, seededShuffle } from './daily'
+import { answerForDay, dayIndex, formatCountdown, mulberry32, nextLocalMidnight, parseDayParam, seededShuffle } from './daily'
 
 const ISOS = Array.from({ length: 177 }, (_, i) => `C${String(i).padStart(3, '0')}`)
 const SEED = 12345
@@ -72,6 +72,14 @@ describe('parseDayParam', () => {
     expect(parseDayParam('')).toBeNull()
     expect(parseDayParam('?day=abc')).toBeNull()
     expect(parseDayParam('?day=1.5')).toBeNull()
+  })
+})
+
+describe('formatCountdown', () => {
+  it('formats hours, minutes and seconds', () => {
+    expect(formatCountdown(0)).toBe('00:00:00')
+    expect(formatCountdown(((5 * 60 + 7) * 60 + 9) * 1000 + 999)).toBe('05:07:09')
+    expect(formatCountdown(-5000)).toBe('00:00:00')
   })
 })
 

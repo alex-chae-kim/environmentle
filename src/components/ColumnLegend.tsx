@@ -12,8 +12,8 @@ function HeaderCell({ column }: { column: ColumnDef }) {
   const tipId = useId()
   const better = BETTER[column.betterWhen]
   return (
+    // Not `relative`: the tooltip anchors to the whole header row so it never runs off-screen.
     <div
-      className="relative"
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
     >
@@ -36,7 +36,7 @@ function HeaderCell({ column }: { column: ColumnDef }) {
       <div
         id={tipId}
         role="tooltip"
-        className={`absolute top-full left-1/2 z-20 mt-1 w-56 -translate-x-1/2 rounded-md bg-slate-900 p-2 text-left text-xs leading-snug text-white shadow-lg dark:bg-slate-100 dark:text-slate-900 ${open ? '' : 'hidden'}`}
+        className={`absolute inset-x-0 top-full z-20 mx-auto mt-1 max-w-sm rounded-md bg-slate-900 p-2 text-left text-xs leading-snug text-white shadow-lg dark:bg-slate-100 dark:text-slate-900 ${open ? '' : 'hidden'}`}
       >
         <p className="mb-1 font-semibold">
           {column.label} · {better.text.toLowerCase()}
@@ -52,7 +52,7 @@ export function ColumnLegend({ columns }: { columns: ColumnDef[] }) {
   return (
     <div className="sm:grid sm:grid-cols-[8.5rem_1fr] sm:gap-2 sm:px-2">
       <div className="hidden sm:block" />
-      <div className="grid grid-cols-4 gap-1 sm:grid-cols-7">
+      <div className="relative grid grid-cols-4 gap-1 sm:grid-cols-7">
         {columns.map((c) => (
           <HeaderCell key={c.id} column={c} />
         ))}

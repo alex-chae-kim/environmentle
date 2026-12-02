@@ -35,8 +35,9 @@ export const COLUMNS: ColumnDef[] = [
     label: 'EPI score',
     short: 'EPI',
     tooltip:
-      'Environmental Performance Index: an overall 0–100 score for how well a country protects environmental health and ecosystems. Source: Yale / Columbia EPI 2026.',
+      'Environmental Performance Index is an overall 0–100 score for how well a country protects environmental health and ecosystems. Source: Yale / Columbia EPI 2026.',
     source: 'epi',
+    yearNote: '2026 edition',
     betterWhen: 'higher',
     directionWords: HIGHER_LOWER,
     ...numeric(
@@ -52,6 +53,7 @@ export const COLUMNS: ColumnDef[] = [
     tooltip:
       'Tonnes of carbon dioxide from fossil fuels and cement per resident per year. Source: Global Carbon Project via Our World in Data.',
     source: 'co2',
+    yearField: 'co2_per_capita',
     betterWhen: 'lower',
     directionWords: HIGHER_LOWER,
     ...numeric(
@@ -67,6 +69,7 @@ export const COLUMNS: ColumnDef[] = [
     tooltip:
       "A country's total yearly carbon dioxide emissions from fossil fuels and cement (Mt = million tonnes, Gt = billion). Source: Global Carbon Project via Our World in Data.",
     source: 'co2',
+    yearField: 'co2',
     betterWhen: 'lower',
     directionWords: HIGHER_LOWER,
     ...numeric((c) => c.co2_total_mt, formatMegatonnes, speakMegatonnes),
@@ -78,6 +81,7 @@ export const COLUMNS: ColumnDef[] = [
     tooltip:
       'Share of electricity generated from renewable sources such as hydro, wind and solar. Source: Ember / Energy Institute via Our World in Data.',
     source: 'renewables',
+    yearField: 'renewables',
     betterWhen: 'higher',
     directionWords: HIGHER_LOWER,
     ...numeric(
@@ -91,8 +95,9 @@ export const COLUMNS: ColumnDef[] = [
     label: 'Air pollution (PM2.5)',
     short: 'PM2.5',
     tooltip:
-      'Average fine-particle air pollution people breathe, in micrograms per cubic metre. The WHO guideline is 5. Source: SatPM (WashU) via Our World in Data.',
+      'Average fine particle air pollution people breathe, in micrograms per cubic metre. The WHO guideline is 5. Source: SatPM via Our World in Data.',
     source: 'pm25',
+    yearField: 'pm25',
     betterWhen: 'lower',
     directionWords: HIGHER_LOWER,
     ...numeric(
@@ -106,8 +111,9 @@ export const COLUMNS: ColumnDef[] = [
     label: 'Climate laws & policies',
     short: 'Climate laws',
     tooltip:
-      'Number of national climate laws and executive policies on record (a law and its amendments count once). Source: Climate Change Laws of the World.',
+      'Number of national climate laws and executive policies on record. Source: Climate Change Laws of the World.',
     source: 'climate_laws',
+    yearNote: 'Laws on record when the data was built',
     betterWhen: 'higher',
     directionWords: HIGHER_LOWER,
     ...numeric(
@@ -123,6 +129,7 @@ export const COLUMNS: ColumnDef[] = [
     tooltip:
       'The year a country aims to reach net-zero emissions. "Achieved" means it says it already has; "None" means no target. Source: Van Coppenolle (2025), Zenodo.',
     source: 'net_zero',
+    yearNote: 'Dataset published 2025',
     betterWhen: 'earlier',
     directionWords: { up: 'later', down: 'earlier' },
     value: netZeroKey,

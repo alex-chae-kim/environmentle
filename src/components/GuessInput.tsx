@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import type { GuessError } from '../lib/game'
 import { resolveGuess, searchNames, type NameIndex } from '../lib/match'
 
@@ -17,6 +17,17 @@ export function GuessInput({ index, guessed, nameOf, onGuess }: Props) {
   const [error, setError] = useState<string | null>(null)
   const listId = useId()
   const errorId = useId()
+  const rowRef = useRef<HTMLDivElement>(null)
+
+  /** Shows an error and briefly shakes the input (skipped for reduced motion). */
+  function reject(message: string) {
+    setError(message)
+    const el = rowRef.current
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    el.classList.remove('animate-shake')
+    void el.offsetWidth // restart the animation if it's already applied
+    el.classList.add('animate-shake')
+  }
 
   const suggestions = useMemo(
     () => searchNames(text, index, { exclude: guessed, limit: 8 }),
@@ -27,11 +38,11 @@ export function GuessInput({ index, guessed, nameOf, onGuess }: Props) {
   function commit(iso3: string) {
     const err = onGuess(iso3)
     if (err === 'repeat') {
-      setError(`You already guessed ${nameOf(iso3)}.`)
+      reject(`You already guessed ${nameOf(iso3)}.`)
       return
     }
     if (err) {
-      setError('That guess could not be used.')
+      reject('That guess could not be used.')
       return
     }
     setText('')
@@ -47,14 +58,14 @@ export function GuessInput({ index, guessed, nameOf, onGuess }: Props) {
         commit(result.iso3)
         return
       case 'ambiguous':
-        setError(`Which one? ${result.options.map(nameOf).join(' or ')}.`)
+        reject(`Which one? ${result.options.map(nameOf).join(' or ')}.`)
         setOpen(true)
         return
       case 'notInGame':
-        setError(`${result.name} isn't one of this game's 177 countries (it isn't ranked in the 2026 EPI).`)
+        reject(`${result.name} isn't one of this game's 177 countries (it isn't ranked in the 2026 EPI).`)
         return
       case 'unknown':
-        setError(text.trim() ? `"${text.trim()}" isn't a country we recognise. Pick one from the list.` : null)
+        if (text.trim()) reject(`"${text.trim()}" isn't a country we recognise. Pick one from the list.`)
         return
     }
   }
@@ -86,7 +97,7 @@ export function GuessInput({ index, guessed, nameOf, onGuess }: Props) {
       <label htmlFor={`${listId}-input`} className="sr-only">
         Guess a country
       </label>
-      <div className="flex gap-2">
+      <div ref={rowRef} className="flex gap-2" onAnimationEnd={(e) => e.currentTarget.classList.remove('animate-shake')}>
         <input
           id={`${listId}-input`}
           type="text"

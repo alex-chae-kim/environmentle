@@ -1,4 +1,7 @@
+import { useEffect, useRef } from 'react'
 import type { GameModel } from '../lib/data'
+import { Countdown } from './Countdown'
+import { ShareButton } from './ShareButton'
 import type { Country, GameStatus } from '../lib/types'
 
 function ordinal(n: number): string {
@@ -13,9 +16,16 @@ interface Props {
   guessCount: number
   maxGuesses: number
   model: GameModel
+  shareText: string
+  /** Move focus here when the game ends, since the guess input disappears. */
+  takeFocus: boolean
 }
 
-export function EndPanel({ status, answer, guessCount, maxGuesses, model }: Props) {
+export function EndPanel({ status, answer, guessCount, maxGuesses, model, shareText, takeFocus }: Props) {
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (takeFocus) headingRef.current?.focus()
+  }, [takeFocus])
   const total = model.countries.length
   const co2Pct = model.percentiles.get('co2pc')?.get(answer.iso3) ?? null
 
@@ -24,7 +34,7 @@ export function EndPanel({ status, answer, guessCount, maxGuesses, model }: Prop
       aria-labelledby="end-title"
       className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
     >
-      <h2 id="end-title" className="text-lg font-bold">
+      <h2 id="end-title" ref={headingRef} tabIndex={-1} className="text-lg font-bold outline-none">
         {status === 'won'
           ? `You got it in ${guessCount}/${maxGuesses}!`
           : `Out of guesses. The answer was ${answer.name}.`}
@@ -39,7 +49,7 @@ export function EndPanel({ status, answer, guessCount, maxGuesses, model }: Prop
         )}
         .
       </p>
-      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3">
+      <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-0.5 text-sm sm:grid-cols-2">
         {model.columns.map((col) => (
           <div key={col.id} className="flex justify-between gap-2 border-b border-slate-100 py-1 dark:border-slate-800">
             <dt className="text-slate-500 dark:text-slate-400">{col.label}</dt>
@@ -47,6 +57,10 @@ export function EndPanel({ status, answer, guessCount, maxGuesses, model }: Prop
           </div>
         ))}
       </dl>
+      <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
+        <ShareButton text={shareText} />
+        <Countdown />
+      </div>
     </section>
   )
 }
